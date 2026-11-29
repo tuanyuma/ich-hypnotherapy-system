@@ -310,8 +310,9 @@ export async function renderSettingsPage(container, route) {
             <div class="field">
               <label for="ai-model">Model Gemini</label>
               <select id="ai-model" name="model" class="select">
-                <option value="gemini-2.5-flash" ${cfg.model === 'gemini-2.5-flash' ? 'selected' : ''}>gemini-2.5-flash (Rekomendasi — Cepat &amp; Cerdas)</option>
-                <option value="gemini-2.5-flash-lite" ${cfg.model === 'gemini-2.5-flash-lite' ? 'selected' : ''}>gemini-2.5-flash-lite (Hemat Kuota)</option>
+                <option value="gemini-3.5-flash-lite" ${cfg.model === 'gemini-3.5-flash-lite' ? 'selected' : ''}>gemini-3.5-flash-lite (Rekomendasi — Cepat &amp; Hemat Kuota)</option>
+                <option value="gemini-flash-latest" ${cfg.model === 'gemini-flash-latest' ? 'selected' : ''}>gemini-flash-latest (Otomatis Versi Flash Terbaru)</option>
+                <option value="gemini-3.6-flash" ${cfg.model === 'gemini-3.6-flash' ? 'selected' : ''}>gemini-3.6-flash (Penalaran Lebih Mendalam)</option>
               </select>
             </div>
 

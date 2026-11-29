@@ -100,14 +100,14 @@ const PAGE_LOADERS = {
   }
 };
 
-const APP_ASSET_VERSION = '2.6.2';
+const APP_ASSET_VERSION = '2.6.4';
 
 async function loadOptionalPage(modulePath, exportName) {
   try {
     const versionedPath = `${modulePath}?v=${APP_ASSET_VERSION}`;
     const mod = await import(versionedPath);
     if (typeof mod[exportName] === 'function') {
-      try { sessionStorage.removeItem('ich_mod_reload_guard'); } catch (_) {}
+      try { sessionStorage.removeItem('ich_mod_reload_guard'); } catch (_) { }
       return mod[exportName];
     }
     throw new Error(`Export "${exportName}" tidak ditemukan di ${modulePath}`);
@@ -119,9 +119,9 @@ async function loadOptionalPage(modulePath, exportName) {
       if (sessionStorage.getItem(guardKey) !== APP_ASSET_VERSION) {
         sessionStorage.setItem(guardKey, APP_ASSET_VERSION);
         window.location.reload();
-        return () => {};
+        return () => { };
       }
-    } catch (_) {}
+    } catch (_) { }
 
     return (container) => {
       container.innerHTML = `
@@ -382,7 +382,7 @@ function initPwaSupport() {
       navigator.serviceWorker
         .register('./sw.js', { updateViaCache: 'none' })
         .then((reg) => {
-          reg.update().catch(() => {});
+          reg.update().catch(() => { });
         })
         .catch(() => {
           // Abaikan jika dijalankan di protokol non-HTTPS/non-localhost
@@ -484,7 +484,7 @@ async function bootstrap() {
   if (hasLocalSession) {
     verifySessionWithServer().then((ok) => {
       if (ok) syncUserShellMeta();
-    }).catch(() => {});
+    }).catch(() => { });
   }
 
   // Muat pengaturan publik non-sensitif (nama klinik, durasi idle) di latar belakang
@@ -500,7 +500,7 @@ async function bootstrap() {
         if (authTitle && window.location.hash === '#/login') authTitle.textContent = clinicName;
       }
     }
-  }).catch(() => {});
+  }).catch(() => { });
 }
 
 bootstrap();

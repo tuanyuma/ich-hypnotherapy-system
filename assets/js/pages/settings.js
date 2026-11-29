@@ -125,8 +125,8 @@ export async function renderSettingsPage(container, route) {
 
         ${canEdit ? `
           <div class="settings-action-bar mt-4">
-            <span class="text-xs text-muted">Perubahan nama, alamat, dan kontak klinik juga tampil pada halaman Login.</span>
             <button type="submit" class="btn btn-primary" id="btn-save-profile">Simpan Profil &amp; Operasional</button>
+            <span class="text-xs text-muted">Perubahan nama, alamat, dan kontak klinik juga tampil pada halaman Login.</span>
           </div>
         ` : ''}
       </form>
@@ -196,8 +196,8 @@ export async function renderSettingsPage(container, route) {
 
         ${canEdit ? `
           <div class="settings-action-bar mt-4">
-            <span class="text-xs text-muted">Template ini dipakai otomatis oleh tombol WA di Dashboard, Jadwal, dan Kalender.</span>
             <button type="submit" class="btn btn-primary" id="btn-save-wa">Simpan Template WhatsApp</button>
+            <span class="text-xs text-muted">Template ini dipakai otomatis oleh tombol WA di Dashboard, Jadwal, dan Kalender.</span>
           </div>
         ` : ''}
       </form>
@@ -328,11 +328,11 @@ export async function renderSettingsPage(container, route) {
           </div>
 
           <div class="settings-action-bar mt-4">
+            <button type="submit" class="btn btn-primary" id="btn-save-ai">Simpan Pengaturan AI</button>
             <div class="flex-gap">
               <button type="button" class="btn btn-soft btn-sm" id="btn-test-ai" ${cfg.configured ? '' : 'disabled'}>Uji Koneksi Gemini</button>
               ${cfg.configured ? '<button type="button" class="btn btn-danger-ghost btn-sm" id="btn-clear-ai-key">Hapus API Key</button>' : ''}
             </div>
-            <button type="submit" class="btn btn-primary" id="btn-save-ai">Simpan Pengaturan AI</button>
           </div>
         </form>
       </div>

@@ -2177,8 +2177,8 @@ tr.row-flash {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: flex-start;
+  gap: 14px;
   padding-top: 14px;
   border-top: 1px solid var(--color-border);
 }

@@ -54,24 +54,6 @@ const PERMISSION_MODULES = [
   {
     title: 'Kalender Kegiatan',
     items: [
-      ['calendar:view', 'Lihat Kalender'],
-      ['calendar:add', 'Tambah Kegiatan'],
-      ['calendar:edit', 'Edit Kegiatan'],
-      ['calendar:delete', 'Hapus Kegiatan']
-    ]
-  },
-  {
-    title: 'Kalender Kegiatan',
-    items: [
-      ['calendar:view', 'Lihat'],
-      ['calendar:add', 'Tambah Kegiatan'],
-      ['calendar:edit', 'Edit Kegiatan'],
-      ['calendar:delete', 'Hapus Kegiatan']
-    ]
-  },
-  {
-    title: 'Kalender Kegiatan',
-    items: [
       ['calendar:view', 'Lihat'],
       ['calendar:add', 'Tambah'],
       ['calendar:edit', 'Edit'],
@@ -149,7 +131,6 @@ const PERMISSION_MODULES = [
       ['users:delete', 'Nonaktifkan User'],
       ['users:reset_password', 'Reset Sandi'],
       ['audit:view', 'Lihat Audit Log'],
-      ['settings:view', 'Lihat Pengaturan']
       ['settings:view', 'Lihat Pengaturan'],
       ['ai:use', 'Gunakan Asisten AI']
     ]

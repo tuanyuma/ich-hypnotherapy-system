@@ -100,7 +100,7 @@ const PAGE_LOADERS = {
   }
 };
 
-const APP_ASSET_VERSION = '2.6.4';
+const APP_ASSET_VERSION = '2.6.5';
 
 async function loadOptionalPage(modulePath, exportName) {
   try {

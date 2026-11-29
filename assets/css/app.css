@@ -999,7 +999,7 @@ tr.row-flash {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(var(--bottom-nav-height) + 18px);
+  padding-bottom: calc(var(--bottom-nav-height) + 78px);
 }
 
 .topbar {
@@ -1149,7 +1149,7 @@ tr.row-flash {
     box-shadow: var(--shadow-md);
   }
   .drawer-backdrop { display: none !important; }
-  .app-main-wrap { padding-bottom: 0; }
+  .app-main-wrap { padding-bottom: 84px; }
   .topbar {
     padding: 4px 4px 14px;
     background: transparent;

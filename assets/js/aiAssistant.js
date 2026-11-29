@@ -232,7 +232,7 @@ function paintStatusBanner() {
   notice.hidden = false;
   if (!aiStatus.configured || aiStatus.key_format_valid === false) {
     const warnTitle = aiStatus.configured && aiStatus.key_format_valid === false
-      ? 'Format Gemini API Key belum valid (harus diawali "AIza...").'
+      ? 'Format Gemini API Key belum valid (harus diawali "AIza..." atau "AQ....").'
       : 'Gemini API Key belum dipasang.';
     notice.innerHTML = aiStatus.can_manage
       ? `

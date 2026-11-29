@@ -278,14 +278,14 @@ export async function renderSettingsPage(container, route) {
         ${isInvalidStored ? `
           <div class="auth-notice" role="alert">
             <strong>Perhatian:</strong> Nilai yang tersimpan saat ini (<code class="font-mono">${esc(cfg.masked_key)}</code>) bukan format Gemini API Key (kemungkinan <strong>Project ID</strong> <code>gen-lang-client-...</code>).
-            Silakan ganti dengan <strong>API Key</strong> asli dari Google AI Studio yang diawali huruf <code>AIza...</code>.
+            Silakan ganti dengan <strong>API Key</strong> asli dari Google AI Studio yang diawali <code>AIza...</code> atau <code>AQ....</code>.
           </div>
         ` : ''}
 
         <div class="settings-guide-box mb-3">
           <strong>Panduan Singkat Aktivasi (2 Langkah):</strong>
           <ol>
-            <li>Buka <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="link-btn">Google AI Studio — API Keys ↗</a> → klik <strong>Create API Key</strong> → salin kode pada kolom <strong>Key</strong> yang diawali <code>AIza...</code> <em>(bukan kolom Project <code>gen-lang-client-...</code>)</em>.</li>
+            <li>Buka <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="link-btn">Google AI Studio — API Keys ↗</a> → klik <strong>Create API Key</strong> → salin kode pada kolom <strong>Key</strong> yang diawali <code>AIza...</code> atau <code>AQ....</code> <em>(bukan kolom Project <code>gen-lang-client-...</code>)</em>.</li>
             <li>Bila saat <em>Uji Koneksi</em> muncul pesan izin koneksi eksternal GAS, buka Editor Apps Script → <code>AiService.gs</code> → jalankan 1x fungsi <code>authorizeGeminiExternalRequest</code> → klik <strong>Allow</strong>.</li>
           </ol>
         </div>
@@ -293,11 +293,11 @@ export async function renderSettingsPage(container, route) {
         <form id="ai-config-form" novalidate>
           <div class="form-grid form-grid-2">
             <div class="field field-span-full">
-              <label for="ai-api-key">Gemini API Key (diawali AIza...)</label>
+              <label for="ai-api-key">Gemini API Key (format AIza... atau AQ....)</label>
               <div class="input-password-wrap">
                 <input id="ai-api-key" name="api_key" type="password" class="input font-mono"
                   autocomplete="off" spellcheck="false"
-                  placeholder="${cfg.configured ? 'Tersimpan (' + esc(cfg.masked_key) + ') — tempel API Key baru (AIza...) untuk mengganti' : 'Tempel Gemini API Key di sini (AIzaSy...)'}">
+                  placeholder="${cfg.configured ? 'Tersimpan (' + esc(cfg.masked_key) + ') — tempel API Key baru untuk mengganti' : 'Tempel Gemini API Key dari Google AI Studio (AIza... / AQ....)'}">
                 <button type="button" id="btn-toggle-ai-key" class="btn-toggle-pw" aria-pressed="false">Tampil</button>
               </div>
               <span class="field-hint">

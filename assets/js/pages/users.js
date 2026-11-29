@@ -149,6 +149,7 @@ const PERMISSION_MODULES = [
       ['users:delete', 'Nonaktifkan User'],
       ['users:reset_password', 'Reset Sandi'],
       ['audit:view', 'Lihat Audit Log'],
+      ['settings:view', 'Lihat Pengaturan']
       ['settings:view', 'Lihat Pengaturan'],
       ['ai:use', 'Gunakan Asisten AI']
     ]

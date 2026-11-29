@@ -1,15 +1,15 @@
 /**
  * aiAssistant.js — Widget Floating Asisten AI Klinik (Google Gemini):
- * - Tombol mengambang minimalis di pojok kanan bawah (khusus staf login berizin ai:use)
- * - Slide-over Chat Drawer responsif dengan Quick Prompts sesuai peran
- * - Riwayat obrolan 100% RAM-only (dibersihkan otomatis saat logout / tutup tab)
- * - Output model dirender XSS-safe dengan tombol Salin 1 klik.
+ * - Tombol mengambang minimalis & smooth di pojok kanan bawah (khusus staf login berizin ai:use)
+ * - Floating Glass Chat Panel dengan animasi GSAP ultra-smooth (buka, tutup, & bubble masuk)
+ * - Composer bersih tanpa scrollbar terpotong + tombol Kirim ikon SVG
+ * - Riwayat obrolan 100% RAM-only (dibersihkan otomatis saat logout / tutup tab).
  */
 
 import { apiCall } from './api.js';
 import { isAuthenticated, can, getUser } from './auth.js';
 import { navigate } from './router.js';
-import { esc, setButtonLoading, toast } from './ui.js';
+import { esc, toast } from './ui.js';
 
 let rootEl = null;
 let isOpen = false;
@@ -17,6 +17,11 @@ let isSending = false;
 let aiStatus = null;
 let statusLoadedForUser = '';
 let chatMessages = []; // [{ role: 'user'|'model', text: '...' }]
+
+function hasGsap() {
+  return typeof window !== 'undefined' && typeof window.gsap !== 'undefined' &&
+    !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
 
 function renderSafeAiMarkdown(rawText) {
   const safe = esc(String(rawText || ''));
@@ -56,14 +61,14 @@ function renderSafeAiMarkdown(rawText) {
 function getQuickPrompts() {
   const list = [
     'Apa saja jadwal sesi dan kegiatan klinik hari ini?',
-    'Buatkan draf pesan WA pengingat jadwal terapi yang sopan dan hangat',
-    'Jelaskan daftar master paket terapi yang aktif beserta harganya'
+    'Buatkan draf pesan WA pengingat jadwal terapi yang sopan',
+    'Jelaskan daftar master paket terapi aktif & harganya'
   ];
   if (can('rme:view')) {
-    list.push('Berikan referensi kerangka teknik relaksasi & deepening umum untuk klien cemas');
+    list.push('Berikan referensi teknik relaksasi & deepening umum untuk kecemasan');
   }
   if (can('payments:view') || can('reports:view')) {
-    list.push('Ringkas kondisi pemasukan, pengeluaran, dan saldo kas bulan ini');
+    list.push('Ringkas kondisi pemasukan & saldo kas bulan ini');
   }
   return list;
 }
@@ -74,10 +79,13 @@ function ensureMounted() {
   rootEl.id = 'ai-assistant-root';
   rootEl.innerHTML = `
     <button type="button" id="ai-fab-btn" class="ai-fab no-print" aria-label="Buka Asisten AI Klinik" aria-expanded="false" hidden>
-      <span class="ai-fab-icon" aria-hidden="true">
+      <span class="ai-fab-icon ai-fab-icon-spark" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
       </span>
-      <span class="ai-fab-label">Asisten AI</span>
+      <span class="ai-fab-icon ai-fab-icon-close" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </span>
+      <span class="ai-fab-label" id="ai-fab-label">Asisten AI</span>
     </button>
 
     <div id="ai-drawer-backdrop" class="ai-drawer-backdrop no-print" hidden></div>
@@ -85,15 +93,21 @@ function ensureMounted() {
     <aside id="ai-drawer" class="ai-drawer no-print" role="dialog" aria-modal="false" aria-label="Asisten AI Klinik ICH" hidden>
       <header class="ai-drawer-head">
         <div class="ai-drawer-brand">
-          <span class="ai-head-badge" aria-hidden="true">✦</span>
+          <span class="ai-head-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+          </span>
           <div>
             <h2 class="ai-drawer-title">Asisten AI Klinik</h2>
             <div class="ai-drawer-sub" id="ai-drawer-model-label">Didukung Google Gemini</div>
           </div>
         </div>
-        <div class="flex-gap">
-          <button type="button" class="icon-btn" id="ai-btn-reset" title="Mulai obrolan baru" aria-label="Reset obrolan">↺</button>
-          <button type="button" class="icon-btn" id="ai-btn-close" title="Tutup Asisten AI" aria-label="Tutup">✕</button>
+        <div class="ai-head-actions">
+          <button type="button" class="ai-head-btn" id="ai-btn-reset" title="Mulai obrolan baru" aria-label="Reset obrolan">
+            <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button type="button" class="ai-head-btn" id="ai-btn-close" title="Tutup Asisten AI" aria-label="Tutup">
+            <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
         </div>
       </header>
 
@@ -104,14 +118,16 @@ function ensureMounted() {
       <div id="ai-quick-wrap" class="ai-quick-prompts"></div>
 
       <form id="ai-composer" class="ai-composer" novalidate>
-        <textarea id="ai-input" class="ai-input" rows="1" maxlength="1500"
-          placeholder="Tanya agenda hari ini, buat draf WA, atau panduan klinik..."></textarea>
-        <button type="submit" id="ai-send-btn" class="btn btn-primary btn-sm ai-send-btn" aria-label="Kirim pertanyaan">
-          Kirim
-        </button>
+        <div class="ai-composer-box">
+          <textarea id="ai-input" class="ai-input" rows="1" maxlength="1500"
+            placeholder="Tanya agenda, draf WA, atau panduan..."></textarea>
+          <button type="submit" id="ai-send-btn" class="ai-send-btn" aria-label="Kirim pertanyaan" title="Kirim">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          </button>
+        </div>
       </form>
       <div class="ai-privacy-foot">
-        Privasi Klinis Aktif • Data pribadi &amp; RME pasien tidak dikirim ke AI. Tinjau draf sebelum digunakan.
+        Privasi Klinis Aktif • Data pribadi &amp; RME pasien tidak dikirim ke AI.
       </div>
     </aside>
   `;
@@ -129,7 +145,7 @@ function ensureMounted() {
   btnClose.addEventListener('click', () => setDrawerOpen(false));
   btnReset.addEventListener('click', () => {
     chatMessages = [];
-    paintMessages();
+    paintMessages(false);
     toast('Obrolan Asisten AI telah direset.', 'info');
   });
 
@@ -139,10 +155,13 @@ function ensureMounted() {
     }
   });
 
-  input.addEventListener('input', () => {
+  const resizeInput = () => {
     input.style.height = 'auto';
-    input.style.height = Math.min(input.scrollHeight, 120) + 'px';
-  });
+    const nextH = Math.min(input.scrollHeight, 108);
+    input.style.height = nextH + 'px';
+    input.style.overflowY = input.scrollHeight > 108 ? 'auto' : 'hidden';
+  };
+  input.addEventListener('input', resizeInput);
 
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -157,6 +176,7 @@ function ensureMounted() {
     if (!text || isSending) return;
     input.value = '';
     input.style.height = 'auto';
+    input.style.overflowY = 'hidden';
     sendMessage(text);
   });
 
@@ -198,7 +218,7 @@ function paintStatusBanner() {
 
   modelLabel.textContent = aiStatus.ready
     ? `Google Gemini • ${aiStatus.model}`
-    : 'Google Gemini (Belum Aktif)';
+    : 'Google Gemini • Perlu Pengaturan';
 
   if (aiStatus.ready) {
     notice.hidden = true;
@@ -210,23 +230,26 @@ function paintStatusBanner() {
   input.disabled = true;
   sendBtn.disabled = true;
   notice.hidden = false;
-  if (!aiStatus.configured) {
+  if (!aiStatus.configured || aiStatus.key_format_valid === false) {
+    const warnTitle = aiStatus.configured && aiStatus.key_format_valid === false
+      ? 'Format Gemini API Key belum valid (harus diawali "AIza...").'
+      : 'Gemini API Key belum dipasang.';
     notice.innerHTML = aiStatus.can_manage
       ? `
-        <div><strong>Gemini API Key belum dipasang.</strong> Ambil API Key dari Google AI Studio lalu simpan di menu Pengaturan.</div>
+        <div><strong>${esc(warnTitle)}</strong> Ambil API Key resmi dari Google AI Studio lalu simpan di tab Asisten AI.</div>
         <button type="button" class="btn btn-primary btn-sm mt-2" id="ai-goto-settings">Buka Pengaturan AI →</button>
       `
       : '<div><strong>Asisten AI belum dikonfigurasi.</strong> Hubungi Pemilik Klinik (Owner) untuk memasang Gemini API Key.</div>';
     notice.querySelector('#ai-goto-settings')?.addEventListener('click', () => {
       setDrawerOpen(false);
-      navigate('#/settings');
+      navigate('#/settings?tab=ai');
     });
   } else {
     notice.innerHTML = '<div><strong>Asisten AI sedang dinonaktifkan</strong> oleh Pemilik Klinik di menu Pengaturan.</div>';
   }
 }
 
-function paintMessages() {
+function paintMessages(animateLast = false) {
   if (!rootEl) return;
   const listEl = rootEl.querySelector('#ai-messages');
   if (!listEl) return;
@@ -275,6 +298,13 @@ function paintMessages() {
       `;
     }).join('');
 
+    if (animateLast && hasGsap()) {
+      const lastMsg = listEl.lastElementChild;
+      if (lastMsg) {
+        window.gsap.fromTo(lastMsg, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.24, ease: 'power2.out' });
+      }
+    }
+
     listEl.querySelectorAll('[data-ai-copy]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const msg = chatMessages[Number(btn.dataset.aiCopy)];
@@ -317,7 +347,6 @@ async function sendMessage(text) {
   if (!rootEl || isSending) return;
   const sendBtn = rootEl.querySelector('#ai-send-btn');
 
-  // Riwayat valid sebelumnya (maks 8 giliran)
   const historyToSend = chatMessages
     .filter((m) => (m.role === 'user' || m.role === 'model') && !m.isError)
     .slice(-8)
@@ -326,8 +355,9 @@ async function sendMessage(text) {
   chatMessages.push({ role: 'user', text });
   chatMessages.push({ role: 'loading', text: '' });
   isSending = true;
-  setButtonLoading(sendBtn, true, '...');
-  paintMessages();
+  sendBtn.disabled = true;
+  sendBtn.classList.add('is-busy');
+  paintMessages(true);
 
   try {
     const res = await apiCall('ai.chat', {
@@ -335,7 +365,7 @@ async function sendMessage(text) {
       history: historyToSend
     }, { hideTopLoader: true, noDedupe: true, timeoutMs: 45000 });
 
-    chatMessages.pop(); // hapus indikator loading
+    chatMessages.pop();
     const reply = (res && res.data && res.data.reply) || 'Maaf, tidak ada jawaban dari AI.';
     chatMessages.push({ role: 'model', text: reply });
   } catch (err) {
@@ -347,8 +377,9 @@ async function sendMessage(text) {
     });
   } finally {
     isSending = false;
-    setButtonLoading(sendBtn, false);
-    paintMessages();
+    sendBtn.disabled = false;
+    sendBtn.classList.remove('is-busy');
+    paintMessages(true);
     const input = rootEl.querySelector('#ai-input');
     if (input && !input.disabled) input.focus();
   }
@@ -356,22 +387,66 @@ async function sendMessage(text) {
 
 function setDrawerOpen(nextOpen) {
   ensureMounted();
-  isOpen = Boolean(nextOpen);
+  const wantOpen = Boolean(nextOpen);
+  if (wantOpen === isOpen && rootEl.querySelector('#ai-drawer').hidden === !wantOpen) return;
+  isOpen = wantOpen;
+
   const fab = rootEl.querySelector('#ai-fab-btn');
+  const fabLabel = rootEl.querySelector('#ai-fab-label');
   const backdrop = rootEl.querySelector('#ai-drawer-backdrop');
   const drawer = rootEl.querySelector('#ai-drawer');
 
   fab.setAttribute('aria-expanded', String(isOpen));
-  backdrop.hidden = !isOpen;
-  drawer.hidden = !isOpen;
-  drawer.classList.toggle('is-open', isOpen);
+  fab.classList.toggle('is-open', isOpen);
+  if (fabLabel) fabLabel.textContent = isOpen ? 'Tutup AI' : 'Asisten AI';
 
   if (isOpen) {
-    paintMessages();
+    backdrop.hidden = false;
+    drawer.hidden = false;
+    paintMessages(false);
     refreshAiStatus(false);
+
+    if (hasGsap()) {
+      window.gsap.killTweensOf([backdrop, drawer]);
+      window.gsap.fromTo(backdrop, { opacity: 0 }, { opacity: 1, duration: 0.24, ease: 'power2.out' });
+      window.gsap.fromTo(
+        drawer,
+        { opacity: 0, y: 20, scale: 0.96, transformOrigin: 'bottom right' },
+        { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: 'power3.out' }
+      );
+    } else {
+      requestAnimationFrame(() => drawer.classList.add('is-open'));
+    }
+
     const input = rootEl.querySelector('#ai-input');
     if (input && !input.disabled) {
-      setTimeout(() => input.focus(), 80);
+      setTimeout(() => input.focus(), 140);
+    }
+  } else {
+    if (hasGsap()) {
+      window.gsap.killTweensOf([backdrop, drawer]);
+      window.gsap.to(backdrop, { opacity: 0, duration: 0.18, ease: 'power2.in' });
+      window.gsap.to(drawer, {
+        opacity: 0,
+        y: 16,
+        scale: 0.96,
+        duration: 0.2,
+        ease: 'power2.in',
+        onComplete: () => {
+          if (!isOpen) {
+            backdrop.hidden = true;
+            drawer.hidden = true;
+          }
+        }
+      });
+    } else {
+      drawer.classList.remove('is-open');
+      setTimeout(() => {
+        if (!isOpen) {
+          backdrop.hidden = true;
+          drawer.hidden = true;
+        }
+      }, 200);
     }
   }
 }
@@ -380,16 +455,25 @@ export function syncAiAssistantVisibility() {
   const allowed = isAuthenticated() && can('ai:use') && window.location.hash !== '#/login';
   if (!allowed) {
     if (rootEl) {
-      setDrawerOpen(false);
+      isOpen = false;
       const fab = rootEl.querySelector('#ai-fab-btn');
-      if (fab) fab.hidden = true;
+      const backdrop = rootEl.querySelector('#ai-drawer-backdrop');
+      const drawer = rootEl.querySelector('#ai-drawer');
+      if (fab) { fab.hidden = true; fab.classList.remove('is-open'); }
+      if (backdrop) backdrop.hidden = true;
+      if (drawer) drawer.hidden = true;
     }
     return;
   }
 
   ensureMounted();
   const fab = rootEl.querySelector('#ai-fab-btn');
-  if (fab) fab.hidden = false;
+  if (fab && fab.hidden) {
+    fab.hidden = false;
+    if (hasGsap()) {
+      window.gsap.fromTo(fab, { opacity: 0, y: 12, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: 'power2.out' });
+    }
+  }
 }
 
 export function invalidateAiStatusCache() {
@@ -403,9 +487,13 @@ export function resetAiAssistantState() {
   aiStatus = null;
   statusLoadedForUser = '';
   isSending = false;
+  isOpen = false;
   if (rootEl) {
-    setDrawerOpen(false);
     const fab = rootEl.querySelector('#ai-fab-btn');
-    if (fab) fab.hidden = true;
+    const backdrop = rootEl.querySelector('#ai-drawer-backdrop');
+    const drawer = rootEl.querySelector('#ai-drawer');
+    if (fab) { fab.hidden = true; fab.classList.remove('is-open'); }
+    if (backdrop) backdrop.hidden = true;
+    if (drawer) drawer.hidden = true;
   }
 }

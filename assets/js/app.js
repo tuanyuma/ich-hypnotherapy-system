@@ -60,16 +60,6 @@ const PAGE_LOADERS = {
   },
   calendar: {
     title: 'Kalender Kegiatan & Jadwal',
-    subtitle: 'Pantau kegiatan klinik hari ini, agenda bulanan, dan jadwal sesi terapi',
-    load: () => loadOptionalPage('./pages/calendar.js', 'renderCalendarPage')
-  },
-  calendar: {
-    title: 'Kalender Kegiatan & Jadwal',
-    subtitle: 'Agenda hari ini, jadwal sesi terapi, dan kegiatan internal klinik dalam tampilan kalender',
-    load: () => loadOptionalPage('./pages/calendar.js', 'renderCalendarPage')
-  },
-  calendar: {
-    title: 'Kalender Kegiatan & Jadwal',
     subtitle: 'Ringkasan kegiatan hari ini, jadwal sesi terapi, dan agenda internal klinik',
     load: () => loadOptionalPage('./pages/calendar.js', 'renderCalendarPage')
   },
@@ -105,12 +95,12 @@ const PAGE_LOADERS = {
   },
   settings: {
     title: 'Pengaturan Klinik',
-    subtitle: 'Identitas klinik, template WhatsApp, dan durasi sesi default',
+    subtitle: 'Identitas klinik, template WhatsApp, dan integrasi Asisten AI',
     load: () => loadOptionalPage('./pages/settings.js', 'renderSettingsPage')
   }
 };
 
-const APP_ASSET_VERSION = '2.6.0';
+const APP_ASSET_VERSION = '2.6.1';
 
 async function loadOptionalPage(modulePath, exportName) {
   try {
